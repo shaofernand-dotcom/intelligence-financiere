@@ -195,7 +195,9 @@ def test_credit_scenario_comparator_uses_pmt_function(reloaded):
 
 def test_credit_total_cost_compares_full_remaining_cost_not_only_payment(reloaded):
     ws = reloaded["Simulateur de Credit"]
-    formulas = [ws.cell(row=r, column=5).value for r in range(1, ws.max_row + 1)]
+    # "Coût total restant (conservation)" = SUM(F...) de la colonne "Mensualité totale" du
+    # tableau d'amortissement, en colonne F (6), pas seulement la mensualité saisie.
+    formulas = [ws.cell(row=r, column=6).value for r in range(1, ws.max_row + 1)]
     sum_formulas = [f for f in formulas if isinstance(f, str) and f.startswith("=SUM(F")]
     assert len(sum_formulas) >= len(gx.DEMO_LOANS)
 
