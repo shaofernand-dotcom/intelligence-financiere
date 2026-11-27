@@ -1,0 +1,53 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html,
+body {
+  background-color: #f7f9f8;
+  color: #123026;
+}
+
+.money {
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+.card {
+  background: white;
+  border-radius: 0.75rem;
+  border: 1px solid #e3e9e5;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+}
+
+.input {
+  border: 1px solid #d9e5df;
+  border-radius: 0.5rem;
+  padding: 0.4rem 0.6rem;
+  font-size: 0.875rem;
+  background: white;
+  min-width: 0;
+}
+.input:focus {
+  outline: 2px solid #4f9d78;
+  outline-offset: 1px;
+}
+
+.btn {
+  background: #2f7d5a;
+  color: white;
+  border-radius: 0.5rem;
+  padding: 0.4rem 0.9rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+.btn:hover {
+  background: #226347;
+}
+.btn-secondary {
+  background: #e3e9e5;
+  color: #123026;
+}
+.btn-secondary:hover {
+  background: #d9e5df;
+}
