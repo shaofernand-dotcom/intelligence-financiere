@@ -7,6 +7,7 @@ import {
   computeInvestmentScenarios,
   computeRentalInvestment,
   computeVtcInvestment,
+  scaleFCFA,
   type InvestmentResult,
 } from "@/lib/financialEngine";
 import { formatFCFA, formatPercent } from "@/lib/format";
@@ -88,8 +89,8 @@ export default function InvestissementPage() {
               {
                 vehiclePrice: num(p, "vehiclePrice"),
                 downtimeDaysPerMonth: num(p, "downtimeDaysPerMonth"),
-                dailyRevenueGross: num(p, "dailyRevenueGross") * revMult,
-                maintenanceCostMonthly: num(p, "maintenanceCostMonthly") * costMult,
+                dailyRevenueGross: scaleFCFA(num(p, "dailyRevenueGross"), revMult),
+                maintenanceCostMonthly: scaleFCFA(num(p, "maintenanceCostMonthly"), costMult),
                 driverSalaryMonthly: num(p, "driverSalaryMonthly"),
                 insuranceMonthly: num(p, "insuranceMonthly"),
                 platformCommissionRate: num(p, "platformCommissionRate"),
@@ -102,12 +103,13 @@ export default function InvestissementPage() {
             {
               purchasePrice: num(p, "purchasePrice"),
               acquisitionFeesRate: num(p, "acquisitionFeesRate"),
-              monthlyRentGross: num(p, "monthlyRentGross") * revMult,
+              monthlyRentGross: scaleFCFA(num(p, "monthlyRentGross"), revMult),
               vacancyRate: num(p, "vacancyRate"),
               managementFeesRate: num(p, "managementFeesRate"),
+              // majorWorksProvisionRate est un taux (%), pas un montant FCFA : aucun arrondi entier requis.
               majorWorksProvisionRate: num(p, "majorWorksProvisionRate") * costMult,
-              nonRecoverableChargesMonthly: num(p, "nonRecoverableChargesMonthly") * costMult,
-              annualPropertyTax: num(p, "annualPropertyTax") * costMult,
+              nonRecoverableChargesMonthly: scaleFCFA(num(p, "nonRecoverableChargesMonthly"), costMult),
+              annualPropertyTax: scaleFCFA(num(p, "annualPropertyTax"), costMult),
             },
             { mode: project.financingMode, monthlyLoanPayment: num(p, "monthlyLoanPayment"), cashDown: num(p, "cashDown") }
           );

@@ -42,6 +42,20 @@ export function roundFCFA(value: Decimal.Value): number {
   return new Decimal(value).toDecimalPlaces(0, Decimal.ROUND_HALF_UP).toNumber();
 }
 
+/**
+ * Applique un facteur (ex: variation de scénario ±15%, indexation) à un montant FCFA et
+ * renvoie un entier strict. Point d'entrée centralisé obligatoire dès qu'un montant FCFA
+ * est multiplié par un pourcentage/taux : évite qu'une imprécision flottante JS
+ * (ex: 90 000 * 1.15 = 103 499.99999999999) ne remonte jusqu'à une fonction du moteur
+ * qui exige un entier. Ne s'applique jamais à un taux/une VAN/un TRI (non concernés par
+ * la contrainte d'entier FCFA).
+ */
+export function scaleFCFA(amountFCFA: number, multiplier: number): number {
+  assertNonNegativeInt(amountFCFA, "amountFCFA");
+  assertNonNegative(multiplier, "multiplier");
+  return roundFCFA(new Decimal(amountFCFA).times(multiplier));
+}
+
 function assertNonNegative(value: number, fieldName: string): void {
   if (!Number.isFinite(value)) {
     throw new RangeError(`${fieldName} doit être un nombre fini (reçu: ${value}).`);

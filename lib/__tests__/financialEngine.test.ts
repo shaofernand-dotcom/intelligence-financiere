@@ -10,6 +10,7 @@ import {
   computeDepreciatedValue,
   computeHealthScore,
   computeIRR,
+  computeInvestmentScenarios,
   computeLongTermProjection,
   computeMonthlyPayment,
   computeNPV,
@@ -22,6 +23,7 @@ import {
   generateAmortizationSchedule,
   getApplicableTaxRate,
   roundFCFA,
+  scaleFCFA,
 } from "../financialEngine";
 
 // ---------------------------------------------------------------------------
@@ -82,6 +84,57 @@ describe("roundFCFA", () => {
     expect(roundFCFA(1234.4)).toBe(1234);
     expect(roundFCFA(1234.5)).toBe(1235);
     expect(roundFCFA(0.1 + 0.2)).toBe(0); // pas d'erreur flottante propagée
+  });
+});
+
+// ---------------------------------------------------------------------------
+// scaleFCFA — régression du bug "annualPropertyTax doit être un entier (reçu: 103499.99999999999)"
+// ---------------------------------------------------------------------------
+
+describe("scaleFCFA", () => {
+  it("retourne un entier malgré l'imprécision flottante JS (90 000 * 1.15)", () => {
+    expect(90_000 * 1.15).not.toBe(103_500); // démontre l'imprécision flottante native
+    expect(scaleFCFA(90_000, 1.15)).toBe(103_500);
+    expect(Number.isInteger(scaleFCFA(90_000, 1.15))).toBe(true);
+  });
+
+  it("gère le facteur pessimiste et optimiste d'un scénario ±15% sans jamais produire de décimale", () => {
+    const amounts = [90_000, 180_000, 8_000, 20_000, 10_000];
+    const multipliers = [0.85, 1, 1.15];
+    for (const amount of amounts) {
+      for (const multiplier of multipliers) {
+        expect(Number.isInteger(scaleFCFA(amount, multiplier))).toBe(true);
+      }
+    }
+  });
+
+  it("rejette un montant de base négatif ou non entier", () => {
+    expect(() => scaleFCFA(-1, 1.15)).toThrow(RangeError);
+    expect(() => scaleFCFA(100.5, 1.15)).toThrow(RangeError);
+  });
+
+  it("rejette un facteur négatif", () => {
+    expect(() => scaleFCFA(100_000, -0.1)).toThrow(RangeError);
+  });
+
+  it("permet à computeInvestmentScenarios de faire varier un montant FCFA ±15% sans lever d'erreur", () => {
+    const run = () =>
+      computeInvestmentScenarios((revMult, costMult) =>
+        computeRentalInvestment(
+          {
+            purchasePrice: 22_000_000,
+            acquisitionFeesRate: 0.08,
+            monthlyRentGross: scaleFCFA(180_000, revMult),
+            vacancyRate: 0.05,
+            managementFeesRate: 0.08,
+            majorWorksProvisionRate: 0.05 * costMult,
+            nonRecoverableChargesMonthly: scaleFCFA(8_000, costMult),
+            annualPropertyTax: scaleFCFA(90_000, costMult),
+          },
+          { mode: "credit", monthlyLoanPayment: 160_000, cashDown: 4_000_000 }
+        )
+      );
+    expect(run).not.toThrow();
   });
 });
 

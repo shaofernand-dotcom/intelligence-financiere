@@ -93,3 +93,29 @@ npm test
 ```
 Couvre notamment : taux 0%, durée de crédit 0, montants négatifs (rejetés par des gardes explicites), et
 données manquantes (revenus/budget absents → scores et ratios à 0 ou badge « insuffisante », jamais de crash).
+Inclut aussi une régression dédiée pour `scaleFCFA` (bug d'imprécision flottante corrigé dans le comparateur
+de scénarios d'investissement : `90000 * 1.15` ≠ un entier en JS natif).
+
+## Classeur Excel autonome (generate_excel.py)
+
+En plus de l'application web, un classeur Excel **entièrement autonome** (sans Supabase ni API IA) est
+généré par un script Python, avec les mêmes règles financières que `lib/financialEngine.ts` et le même
+profil démo « Cadre Abidjan » que `lib/demoData.ts`, sous forme de **formules Excel dynamiques** (PMT, NPV,
+IRR, SUMIFS, INDEX, IFERROR...) — jamais de résultats pré-calculés collés en dur.
+
+```bash
+pip install -r requirements.txt
+python generate_excel.py
+pytest tests/
+```
+
+Produit `Intelligence_Financiere_UEMOA.xlsx` (7 onglets : Tableau de Bord, Bilan Patrimonial, Budget & Flux
+UEMOA, Poches d'Épargne, Simulateur de Crédit, Simulateur d'Investissement, Projections & Décisions).
+
+**Important** : `openpyxl` n'évalue jamais les formules qu'il écrit. `python generate_excel.py` produit un
+fichier dont les cellules de formule ne montrent un résultat qu'une fois **ouvert dans Microsoft Excel ou
+LibreOffice Calc** (le classeur est configuré pour tout recalculer automatiquement à l'ouverture). Les tests
+`pytest tests/test_generate_excel.py` vérifient donc la structure, les formules et les données d'entrée —
+jamais un résultat chiffré, qui nécessite une vérification manuelle dans Excel.
+
+Cellules jaune pâle = modifiables par l'utilisateur ; cellules vert pâle = calculées par formule.

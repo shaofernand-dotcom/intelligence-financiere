@@ -5,6 +5,18 @@ build/
 dist/
 .env
 .env.local
+.env.*.local
 *.log
 .DS_Store
 coverage/
+
+# Outils Python (generate_excel.py)
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Ne jamais versionner un classeur régénéré avec de vraies données personnelles
+# (seul Intelligence_Financiere_UEMOA.xlsx, données fictives "Cadre Abidjan", est suivi).
+*_personnel.xlsx
+*_perso.xlsx
