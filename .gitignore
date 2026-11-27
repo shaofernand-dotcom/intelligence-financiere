@@ -16,7 +16,9 @@ __pycache__/
 .venv/
 venv/
 
-# Ne jamais versionner un classeur régénéré avec de vraies données personnelles
-# (seul Intelligence_Financiere_UEMOA.xlsx, données fictives "Cadre Abidjan", est suivi).
+# Classeur généré par generate_excel.py : gardé en local, non versionné (reproductible
+# à tout moment avec `python generate_excel.py`). Ne jamais versionner non plus un
+# classeur régénéré avec de vraies données personnelles.
+Intelligence_Financiere_UEMOA.xlsx
 *_personnel.xlsx
 *_perso.xlsx
